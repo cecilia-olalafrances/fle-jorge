@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Révision A1 — Météo, Corps, Description</title>
+<style>
+  :root{
+    --ink:#1d2433;
+    --paper:#fbf7ef;
+    --card:#ffffff;
+    --line:#e3ddcf;
+    --sun:#e8a33d;
+    --sky:#3f7fb5;
+    --rose:#c4567a;
+    --green-ok:#2f8a5b;
+    --soft:#6b7280;
+    --shadow:0 1px 2px rgba(29,36,51,.06),0 8px 24px rgba(29,36,51,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:var(--paper);color:var(--ink);
+    line-height:1.5;padding:0 0 80px;
+  }
+  header{
+    background:var(--ink);color:var(--paper);
+    padding:28px 24px;text-align:center;
+  }
+  header h1{font-size:1.5rem;font-weight:700;letter-spacing:-.3px}
+  header p{opacity:.7;font-size:.9rem;margin-top:4px}
+
+  .toolbar{
+    position:sticky;top:0;z-index:20;
+    background:rgba(251,247,239,.94);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
+    padding:12px 16px;
+  }
+  .tab{
+    border:1px solid var(--line);background:var(--card);
+    padding:8px 16px;border-radius:999px;cursor:pointer;
+    font-size:.9rem;font-weight:600;color:var(--ink);transition:.15s;
+  }
+  .tab:hover{border-color:var(--ink)}
+  .tab.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .mode-toggle{
+    margin-left:auto;display:flex;align-items:center;gap:8px;
+    font-size:.85rem;color:var(--soft);
+  }
+  .switch{
+    border:1px solid var(--line);background:var(--card);
+    padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.85rem;
+    transition:.15s;
+  }
+  .switch.prof{background:var(--rose);color:#fff;border-color:var(--rose)}
+
+  main{max-width:760px;margin:0 auto;padding:24px 16px}
+  .panel{display:none}
+  .panel.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:20px 22px;margin-bottom:18px;box-shadow:var(--shadow);
+  }
+  .eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);font-weight:700}
+  h2.theme{font-size:1.25rem;margin:2px 0 4px;font-weight:700}
+  .accent-sun{color:var(--sun)} .accent-sky{color:var(--sky)} .accent-rose{color:var(--rose)}
+  h3{font-size:1rem;margin:18px 0 10px;font-weight:700}
+  .instr{font-size:.9rem;color:var(--soft);margin-bottom:12px}
+
+  /* fill-in inputs */
+  .q{margin:10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:1rem}
+  .q .num{font-weight:700;color:var(--soft);min-width:22px}
+  input.blank{
+    border:none;border-bottom:2px solid var(--line);background:transparent;
+    font-size:1rem;font-family:inherit;padding:2px 6px;width:140px;color:var(--ink);
+    transition:.15s;
+  }
+  input.blank:focus{outline:none;border-color:var(--sky)}
+  input.blank.right{border-color:var(--green-ok);color:var(--green-ok)}
+  input.blank.wrong{border-color:var(--rose);color:var(--rose)}
+
+  .check-btn{
+    margin-top:14px;border:none;background:var(--ink);color:var(--paper);
+    padding:9px 18px;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9rem;
+  }
+  .check-btn:hover{opacity:.9}
+
+  /* answer key */
+  .key{
+    display:none;margin-top:10px;padding:12px 14px;border-radius:10px;
+    background:#fdf0f4;border:1px dashed var(--rose);font-size:.9rem;
+  }
+  body.prof .key{display:block}
+  .key strong{color:var(--rose)}
+
+  /* weather pictos */
+  .weather-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:10px 0}
+  .wcell{
+    border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;
+    cursor:pointer;transition:.15s;background:var(--card);
+  }
+  .wcell:hover{border-color:var(--sun);transform:translateY(-2px)}
+  .wcell .emo{font-size:1.8rem}
+  .wcell .lab{font-size:.8rem;margin-top:6px;color:var(--soft);font-weight:600}
+  .wcell.revealed .lab{color:var(--ink)}
+
+  /* body parts list */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .chip{
+    border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;
+    font-size:.9rem;background:var(--card);transition:.15s;user-select:none;
+  }
+  .chip[data-g="m"]:hover{border-color:var(--sky)}
+  .chip[data-g="f"]:hover{border-color:var(--rose)}
+  .chip.show-m{background:#eaf2f8;border-color:var(--sky);color:var(--sky);font-weight:600}
+  .chip.show-f{background:#fdf0f4;border-color:var(--rose);color:var(--rose);font-weight:600}
+
+  ul.clean{list-style:none;padding:0}
+  ul.clean li{padding:5px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+  ul.clean li:last-child{border:none}
+
+  /* sort drag-and-drop */
+  .sort-bank{
+    display:flex;flex-wrap:wrap;gap:8px;min-height:44px;padding:10px;
+    border:1px dashed var(--line);border-radius:10px;margin-bottom:14px;background:#fcfaf4;
+  }
+  .sort-cols{display:flex;gap:12px;flex-wrap:wrap}
+  .sort-col{flex:1;min-width:180px}
+  .col-head{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;border-radius:8px 8px 0 0;text-align:center}
+  .head-m{background:#eaf2f8;color:var(--sky)}
+  .head-f{background:#fdf0f4;color:var(--rose)}
+  .drop{
+    min-height:120px;border:2px dashed var(--line);border-top:none;border-radius:0 0 8px 8px;
+    padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;transition:.15s;
+  }
+  .drop.over{border-color:var(--ink);background:#fcfaf4}
+  .token{
+    background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:6px 14px;font-size:.9rem;cursor:grab;user-select:none;transition:.12s;
+  }
+  .token:active{cursor:grabbing}
+  .token.right{background:#e9f5ee;border-color:var(--green-ok);color:var(--green-ok)}
+  .token.wrong{background:#fdecf1;border-color:var(--rose);color:var(--rose)}
+  .bank{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+  .word{background:#f3efe5;border-radius:6px;padding:5px 11px;font-size:.88rem;font-weight:500}
+
+  .tip{font-size:.85rem;color:var(--soft);margin-top:10px;padding-left:14px;border-left:3px solid var(--sun)}
+  .qe-card{border-left:4px solid var(--rose)}
+  /* BANGS rule box */
+  .bangs{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+  .brow{display:flex;align-items:center;gap:12px;background:#fdf0f4;border:1px solid #f3d4de;border-radius:8px;padding:8px 12px;font-size:.92rem}
+  .brow .bl{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:var(--rose);color:#fff;font-weight:800;font-size:1.05rem;flex-shrink:0}
+  .timer{font-size:.78rem;color:var(--soft);font-weight:600;float:right}
+  .speak{display:inline-flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .speak .prompt{background:#eef6f1;border:1px solid #cfe6da;border-radius:8px;padding:8px 12px;font-size:.9rem}
+  /* illustrated qui-est-ce cards */
+  .qe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:12px 0}
+  .qe-item{
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);
+    box-shadow:var(--shadow);
+  }
+  .qe-item svg{display:block;width:100%;height:auto;background:#f3efe5}
+  .qe-cap{padding:10px 12px}
+  .qe-cap .qe-num{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rose)}
+  .qe-desc{display:none;font-size:.86rem;color:var(--ink);margin-top:6px;line-height:1.45}
+  body.prof .qe-desc{display:block}
+  .qe-hint{font-size:.8rem;color:var(--soft);margin-top:4px}
+  footer{text-align:center;font-size:.8rem;color:var(--soft);padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Révision A1 — Séance d'1 h</h1>
+  <p>Météo &amp; température · Le corps · Décrire le physique et le caractère</p>
+</header>
+
+<div class="toolbar">
+  <button class="tab active" data-go="meteo">1 · La météo <span class="timer">15 min</span></button>
+  <button class="tab" data-go="corps">2 · Le corps <span class="timer">15 min</span></button>
+  <button class="tab" data-go="desc">3 · La description <span class="timer">25 min</span></button>
+</div>
+
+<main>
+
+<!-- ================= MÉTÉO ================= -->
+<section class="panel active" id="meteo">
+  <div class="card">
+    <div class="eyebrow accent-sun">Thème 1</div>
+    <h2 class="theme">La météo et la température</h2>
+    <p class="instr">Échauffement oral : « Quel temps fait-il aujourd'hui ? »</p>
+
+    <h3>A · Clique sur chaque image pour révéler l'expression</h3>
+    <div class="weather-grid" id="wgrid"></div>
+
+    <h3>B · Complète avec la bonne expression</h3>
+    <p class="instr">Écris le verbe ou l'expression de la météo.</p>
+    <div id="meteoFill"></div>
+    <button class="check-btn" onclick="checkGroup('meteoFill')">Vérifier</button>
+
+    <h3>C · La température</h3>
+    <div class="bank">
+      <span class="word">Il fait 25 degrés.</span>
+      <span class="word">Il fait chaud.</span>
+      <span class="word">Il fait 0 degré.</span>
+      <span class="word">Il fait moins 5.</span>
+      <span class="word">Il fait froid.</span>
+    </div>
+    <p class="tip">Production : l'apprenant présente un bulletin météo pour 3 villes (aujourd'hui / demain / ce week-end).</p>
+  </div>
+</section>
+
+<!-- ================= CORPS ================= -->
+<section class="panel" id="corps">
+  <div class="card">
+    <div class="eyebrow accent-sky">Thème 2</div>
+    <h2 class="theme">Le corps humain</h2>
+    <p class="instr">Exercice en ligne complémentaire : maisondequartier (Write puis Drag &amp; drop).</p>
+
+    <h3>A · Classe les mots selon leur genre</h3>
+    <p class="instr">Glisse chaque mot dans la bonne colonne. Devine d'abord à l'oral !</p>
+    <div class="sort-bank" id="sortBank"></div>
+    <div class="sort-cols">
+      <div class="sort-col" data-g="m"><div class="col-head head-m">masculin (le / l')</div><div class="drop" data-g="m"></div></div>
+      <div class="sort-col" data-g="f"><div class="col-head head-f">féminin (la / l')</div><div class="drop" data-g="f"></div></div>
+    </div>
+    <button class="check-btn" onclick="checkSort()">Vérifier</button>
+    <button class="check-btn" style="background:#888;margin-left:8px" onclick="resetSort()">Recommencer</button>
+    <p class="tip key">Pièges fréquents : <strong>le</strong> ventre, <strong>le</strong> dos, <strong>le</strong> nez, <strong>le</strong> genou (masc.) — <strong>la</strong> gorge, <strong>la</strong> cheville, <strong>la</strong> nuque (fém.).</p>
+
+    <h3>B · Complète avec l'article (le / la / l' / les)</h3>
+    <div id="corpsFill"></div>
+    <button class="check-btn" onclick="checkGroup('corpsFill')">Vérifier</button>
+
+    <h3>C · Devinettes — quelle partie du corps ?</h3>
+    <div id="corpsRiddle"></div>
+    <button class="check-btn" onclick="checkGroup('corpsRiddle')">Vérifier</button>
+  </div>
+</section>
+
+<!-- ================= DESCRIPTION ================= -->
+<section class="panel" id="desc">
+  <div class="card">
+    <div class="eyebrow accent-rose">Thème 3</div>
+    <h2 class="theme">Décrire le physique et le caractère</h2>
+
+    <h3>A · Banque de mots</h3>
+    <p class="instr">Le physique</p>
+    <div class="bank">
+      <span class="word">grand / petit</span><span class="word">mince / gros</span>
+      <span class="word">jeune / vieux</span><span class="word">beau / joli</span>
+      <span class="word">les cheveux longs / courts</span><span class="word">raides / frisés</span>
+      <span class="word">blonds / bruns / roux</span><span class="word">les yeux bleus / verts / marron</span>
+      <span class="word">une barbe</span><span class="word">des lunettes</span>
+    </div>
+    <p class="instr">Le caractère</p>
+    <div class="bank">
+      <span class="word">gentil</span><span class="word">sympa</span><span class="word">drôle</span>
+      <span class="word">timide</span><span class="word">sérieux</span><span class="word">bavard</span>
+      <span class="word">calme</span><span class="word">paresseux / travailleur</span>
+      <span class="word">généreux</span><span class="word">curieux</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>B · Accord de l'adjectif</h3>
+    <p class="instr">L'adjectif est donné au masculin entre parenthèses. Écris-le à la bonne forme (féminin / pluriel si besoin). Attention : certains ne changent pas !</p>
+    <div id="adjFill"></div>
+    <button class="check-btn" onclick="checkGroup('adjFill')">Vérifier</button>
+  </div>
+
+  <div class="card">
+    <h3>C · Le bon mot interrogatif</h3>
+    <p class="instr">Complète chaque question avec le bon mot interrogatif (comment, quel, quelle, où, pourquoi, est-ce que). La réponse à droite t'aide à choisir.</p>
+    <div id="quesFill"></div>
+    <button class="check-btn" onclick="checkGroup('quesFill')">Vérifier</button>
+  </div>
+
+  <div class="card qe-card">
+    <h3>D · La place de l'adjectif — la règle BANGS</h3>
+    <p class="instr">En français, l'adjectif se place le plus souvent <strong>après</strong> le nom. Mais quelques adjectifs très courants se placent <strong>avant</strong> le nom. On les retient avec <strong>BANGS</strong> :</p>
+    <div class="bangs">
+      <div class="brow"><span class="bl">B</span><span><strong>Beauté</strong> — beau, joli</span></div>
+      <div class="brow"><span class="bl">A</span><span><strong>Âge</strong> — jeune, vieux, nouveau</span></div>
+      <div class="brow"><span class="bl">N</span><span><strong>Nombre</strong> — premier, deuxième, dernier</span></div>
+      <div class="brow"><span class="bl">G</span><span><strong>Grandeur / taille</strong> — grand, petit, gros, long</span></div>
+      <div class="brow"><span class="bl">S</span><span><strong>(good = Bonté)</strong> — bon, mauvais, gentil</span></div>
+    </div>
+    <p class="tip">Les autres adjectifs (couleur, forme, nationalité, caractère…) se placent <strong>après</strong> : une voiture <em>rouge</em>, un garçon <em>espagnol</em>, une fille <em>timide</em>.</p>
+  </div>
+
+  <div class="card">
+    <h3>D1 · Avant ou après le nom ? — classe les adjectifs</h3>
+    <p class="instr">Glisse chaque adjectif dans la bonne colonne. Pense à BANGS !</p>
+    <div class="sort-bank" id="placeBank"></div>
+    <div class="sort-cols">
+      <div class="sort-col" data-g="av"><div class="col-head head-m">AVANT le nom (BANGS)</div><div class="drop" data-g="av"></div></div>
+      <div class="sort-col" data-g="ap"><div class="col-head head-f">APRÈS le nom</div><div class="drop" data-g="ap"></div></div>
+    </div>
+    <button class="check-btn" onclick="checkPlace()">Vérifier</button>
+    <button class="check-btn" style="background:#888;margin-left:8px" onclick="resetPlace()">Recommencer</button>
+  </div>
+
+  <div class="card">
+    <h3>D2 · Reconstruis la phrase — place le nom et l'adjectif</h3>
+    <p class="instr">Écris le groupe « nom + adjectif » dans le bon ordre, avec l'accord. Ex. : (voiture / rouge) → une voiture rouge.</p>
+    <div id="placeFill"></div>
+    <button class="check-btn" onclick="checkGroup('placeFill')">Vérifier</button>
+  </div>
+
+  <div class="card">
+    <h3>Bilan flash (5 min)</h3>
+    <ul class="clean">
+      <li>1. Quel temps fait-il aujourd'hui ? Et demain ? (utilise « mais »)</li>
+      <li>2. Cite 3 parties du visage avec leur article.</li>
+      <li>3. Décris physiquement ton voisin / ta voisine en deux phrases.</li>
+      <li>4. Donne 2 adjectifs de caractère positifs et 1 négatif.</li>
+      <li>5. Pose une question avec « est-ce que » pour décrire quelqu'un.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>Support de révision A1 · à utiliser en classe · Cécilia Dabeau</footer>
+
+<script>
+/* ---------- TABS ---------- */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.go).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+/* ---------- WEATHER PICTOS ---------- */
+const weather=[
+  ['☀️','Il fait beau / Il y a du soleil'],
+  ['🌧️','Il pleut'],
+  ['❄️','Il neige'],
+  ['💨','Il y a du vent'],
+  ['☁️','Il y a des nuages / Le ciel est couvert'],
+  ['⛈️','Il y a un orage'],
+  ['🌫️','Il y a du brouillard'],
+  ['🥵','Il fait chaud'],
+  ['🥶','Il fait froid'],
+];
+const wgrid=document.getElementById('wgrid');
+weather.forEach(([e,l])=>{
+  const d=document.createElement('div');d.className='wcell';
+  d.innerHTML=`<div class="emo">${e}</div><div class="lab">?</div>`;
+  d.addEventListener('click',()=>{d.classList.add('revealed');d.querySelector('.lab').textContent=l;});
+  wgrid.appendChild(d);
+});
+
+/* ---------- FILL-IN ENGINE ---------- */
+/* each item: [before, answer(s array or string), after] */
+function buildFill(containerId, items){
+  const c=document.getElementById(containerId);
+  items.forEach((it,i)=>{
+    const ans=Array.isArray(it[1])?it[1]:[it[1]];
+    const row=document.createElement('div');row.className='q';
+    row.innerHTML=`<span class="num">${i+1}.</span><span>${it[0]}</span>`;
+    const inp=document.createElement('input');inp.className='blank';
+    inp.dataset.answers=JSON.stringify(ans);
+    inp.placeholder='…';
+    row.appendChild(inp);
+    if(it[2]){const s=document.createElement('span');s.textContent=it[2];row.appendChild(s);}
+    const key=document.createElement('span');key.className='key';
+    key.innerHTML=`Réponse : <strong>${ans[0]}</strong>`;
+    c.appendChild(row);c.appendChild(key);
+  });
+}
+function norm(s){return s.trim().toLowerCase().replace(/’/g,"'").replace(/\s+/g,' ');}
+function checkGroup(containerId){
+  document.getElementById(containerId).querySelectorAll('input.blank').forEach(inp=>{
+    const ans=JSON.parse(inp.dataset.answers).map(norm);
+    const v=norm(inp.value);
+    inp.classList.remove('right','wrong');
+    if(v==='') return;
+    inp.classList.add(ans.includes(v)?'right':'wrong');
+  });
+}
+
+/* MÉTÉO fill */
+buildFill('meteoFill',[
+  ['Aujourd\'hui ','il fait beau',', mais demain il va pleuvoir.'],
+  ['On ne peut pas sortir parce qu\'','il pleut',' depuis ce matin.'],
+  ['En décembre, dans les Alpes, ','il neige',' souvent et il fait très froid.'],
+  ['Le ciel est tout gris : il y a beaucoup de ','nuages',' et un peu de vent.'],
+  ['Quand ','il fait chaud',', je bois de l\'eau et je reste à l\'ombre.'],
+  ['Ce matin ','il fait froid',' : la température est de moins 3 degrés.'],
+]);
+
+/* ---------- BODY: GENDER CHIPS ---------- */
+const parts=[
+  ['bras','le','m'],['jambe','la','f'],['ventre','le','m'],['gorge','la','f'],
+  ['dos','le','m'],['nez','le','m'],['main','la','f'],['pied','le','m'],
+  ['tête','la','f'],['épaule','l\'','f'],['oreille','l\'','f'],['genou','le','m'],
+  ['cheville','la','f'],['nuque','la','f'],['coude','le','m'],['cheveux','les','m'],
+  ['doigt','le','m'],['bouche','la','f'],['menton','le','m'],['joue','la','f'],
+];
+const sortBank=document.getElementById('sortBank');
+const drops=document.querySelectorAll('.drop[data-g="m"],.drop[data-g="f"]');
+let allTokens=[];
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function buildSort(){
+  sortBank.innerHTML='';
+  drops.forEach(d=>d.innerHTML='');
+  allTokens=[];
+  shuffle([...parts]).forEach(([noun,art,g])=>{
+    const t=document.createElement('div');
+    t.className='token';t.textContent=noun;t.draggable=true;
+    t.dataset.g=g;t.dataset.art=art;t.dataset.noun=noun;
+    t.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain','');dragged=t;});
+    t.addEventListener('click',()=>{ /* tap-to-move fallback */
+      if(selected===t){t.style.outline='';selected=null;return;}
+      if(selected){selected.style.outline='';}
+      selected=t;t.style.outline='2px solid #1d2433';
+    });
+    sortBank.appendChild(t);
+    allTokens.push(t);
+  });
+}
+let dragged=null, selected=null;
+drops.forEach(d=>{
+  d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('over');});
+  d.addEventListener('dragleave',()=>d.classList.remove('over'));
+  d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');if(dragged){d.appendChild(dragged);dragged.classList.remove('right','wrong');}});
+  d.addEventListener('click',()=>{ /* tap target */
+    if(selected){d.appendChild(selected);selected.classList.remove('right','wrong');selected.style.outline='';selected=null;}
+  });
+});
+sortBank.addEventListener('dragover',e=>e.preventDefault());
+sortBank.addEventListener('drop',e=>{e.preventDefault();if(dragged){sortBank.appendChild(dragged);dragged.classList.remove('right','wrong');}});
+
+function checkSort(){
+  drops.forEach(d=>{
+    const colG=d.dataset.g;
+    d.querySelectorAll('.token').forEach(t=>{
+      t.classList.remove('right','wrong');
+      const ok=t.dataset.g===colG;
+      t.classList.add(ok?'right':'wrong');
+      if(ok) t.textContent=t.dataset.art+(t.dataset.art.endsWith('\'')?'':' ')+t.dataset.noun;
+      else t.textContent=t.dataset.noun;
+    });
+  });
+}
+function resetSort(){buildSort();}
+buildSort();
+
+/* BODY fill: articles */
+buildFill('corpsFill',[
+  ['Quand je suis stressé, j\'ai souvent mal à ','la',' tête.'],
+  ['Mon frère s\'est cassé ','le',' bras pendant un match de foot.'],
+  ['Elle a ','les',' cheveux longs et bouclés.'],
+  ['Le médecin regarde ','la',' gorge parce que j\'ai mal quand je parle.'],
+  ['Pour entendre la musique, on utilise ','l\'',' oreille.'],
+  ['Après la course, j\'ai mal à ','la',' jambe gauche.'],
+  ['Lève ','la',' main si tu connais la réponse.'],
+]);
+
+/* BODY riddles */
+buildFill('corpsRiddle',[
+  ['Quand on est fatigué, on les ferme pour dormir → ',['les yeux','l\'œil','l\'oeil'],''],
+  ['On l\'ouvre pour parler et pour manger → ','la bouche',''],
+  ['On les utilise pour marcher et pour courir → ',['les pieds','les jambes'],''],
+  ['Il est au milieu du visage et on sent les odeurs avec → ','le nez',''],
+  ['On la met sur l\'épaule pour porter un sac → ','la main',''],
+  ['Quand il fait froid, on met un bonnet dessus → ','la tête',''],
+]);
+
+/* DESCRIPTION: adjectives */
+buildFill('adjFill',[
+  ['(grand) Ma sœur est une ','grande',' femme très sportive.'],
+  ['(beau) Elle porte une ','belle',' robe rouge pour la fête.'],
+  ['(brun) Ils ont des cheveux ','bruns',' et les yeux marron.'],
+  ['(sérieux) C\'est une fille ','sérieuse',' et très travailleuse.'],
+  ['(blanc) Les chaises de la cuisine sont ','blanches','.'],
+  ['(vieux) Mes voisines sont ','vieilles',' mais très gentilles.'],
+  ['(curieux) Ma chatte est très ','curieuse',' et un peu timide.'],
+  ['(roux) Elle a de longs cheveux ','roux',' et les yeux verts.'],
+  ['(gros) Ils ont deux ','gros',' chiens noirs.'],
+]);
+
+/* DESCRIPTION: questions */
+buildFill('quesFill',[
+  ['',['comment'],' est-il ? — Il est grand et brun.'],
+  ['',['quel'],' âge a-t-elle ? — Elle a vingt ans.'],
+  ['',['quelle'],' est la couleur de ses yeux ? — Ils sont verts.'],
+  ['',['où'],' habite ton voisin ? — Il habite à Madrid.'],
+  ['',['pourquoi'],' est-ce que tu aimes cette personne ? — Parce qu\'elle est drôle.'],
+  ['',['est-ce qu\'','est-ce que','est-ce qu’'],' il a les cheveux longs ? — Non, il a les cheveux courts.'],
+]);
+
+/* ---------- D1 : place de l'adjectif (sort avant/après) ---------- */
+const placeAdj=[
+  ['beau','av'],['joli','av'],['jeune','av'],['vieux','av'],['nouveau','av'],
+  ['grand','av'],['petit','av'],['gros','av'],['bon','av'],['gentil','av'],
+  ['rouge','ap'],['bleu','ap'],['espagnol','ap'],['français','ap'],['timide','ap'],
+  ['rond','ap'],['intelligent','ap'],['blond','ap'],['poli','ap'],['curieux','ap'],
+];
+const placeBank=document.getElementById('placeBank');
+let pDragged=null, pSelected=null;
+function shuffleP(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildPlace(){
+  placeBank.innerHTML='';
+  document.querySelectorAll('.drop[data-g="av"],.drop[data-g="ap"]').forEach(d=>d.innerHTML='');
+  shuffleP([...placeAdj]).forEach(([w,g])=>{
+    const t=document.createElement('div');t.className='token';t.textContent=w;t.draggable=true;t.dataset.g=g;
+    t.addEventListener('dragstart',()=>{pDragged=t;});
+    t.addEventListener('click',()=>{
+      if(pSelected===t){t.style.outline='';pSelected=null;return;}
+      if(pSelected){pSelected.style.outline='';}
+      pSelected=t;t.style.outline='2px solid #1d2433';
+    });
+    placeBank.appendChild(t);
+  });
+}
+document.querySelectorAll('.drop[data-g="av"],.drop[data-g="ap"]').forEach(d=>{
+  d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('over');});
+  d.addEventListener('dragleave',()=>d.classList.remove('over'));
+  d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');if(pDragged){d.appendChild(pDragged);pDragged.classList.remove('right','wrong');}});
+  d.addEventListener('click',()=>{if(pSelected){d.appendChild(pSelected);pSelected.classList.remove('right','wrong');pSelected.style.outline='';pSelected=null;}});
+});
+placeBank.addEventListener('dragover',e=>e.preventDefault());
+placeBank.addEventListener('drop',e=>{e.preventDefault();if(pDragged){placeBank.appendChild(pDragged);pDragged.classList.remove('right','wrong');}});
+function checkPlace(){
+  document.querySelectorAll('.drop[data-g="av"],.drop[data-g="ap"]').forEach(d=>{
+    const colG=d.dataset.g;
+    d.querySelectorAll('.token').forEach(t=>{
+      t.classList.remove('right','wrong');
+      t.classList.add(t.dataset.g===colG?'right':'wrong');
+    });
+  });
+}
+function resetPlace(){buildPlace();}
+buildPlace();
+
+/* ---------- D2 : reconstruire nom + adjectif ---------- */
+buildFill('placeFill',[
+  ['(maison / grand) → une ','grande maison',''],
+  ['(chat / noir) → un ','chat noir',''],
+  ['(robe / joli) → une ','jolie robe',''],
+  ['(voiture / espagnol) → une ','voiture espagnole',''],
+  ['(homme / vieux) → un ','vieil homme',''],
+  ['(yeux / bleu) → des ','yeux bleus',''],
+  ['(ami / bon) → un ','bon ami',''],
+  ['(fille / curieux) → une ','fille curieuse',''],
+]);
+</script>
+</body>
+</html>
