@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Aller vs Venir</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #F6F2E9;
+    font-family: 'Inter', sans-serif;
+    color: #24262B;
+    padding: 40px 20px;
+  }
+
+  .sheet {
+    max-width: 760px;
+    margin: 0 auto;
+    background: #FFFDF8;
+    border: 1px solid #E4DBC8;
+    border-radius: 20px;
+    padding: 48px 44px 40px;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9A8F73;
+    font-weight: 600;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 40px;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+
+  h1 span.a { color: #C4622D; }
+  h1 span.v { color: #3D5A80; }
+  h1 span.sep { color: #B9AF95; font-weight: 500; }
+
+  .subtitle {
+    font-size: 15px;
+    color: #6B6350;
+    margin-bottom: 40px;
+    text-align: center;
+  }
+
+  /* --- Diagramme central --- */
+  .diagram {
+    position: relative;
+    height: 190px;
+    margin: 0 0 40px;
+  }
+
+  .diagram svg { width: 100%; height: 100%; display: block; }
+
+  .me-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .me-circle {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: #24262B;
+    color: #FFFDF8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 13px;
+    margin: 0 auto 8px;
+    letter-spacing: 0.02em;
+  }
+  .me-sub { font-size: 11px; color: #8A8266; }
+
+  /* --- Deux colonnes --- */
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .card {
+    border-radius: 14px;
+    padding: 22px 22px 20px;
+    border: 1px solid;
+  }
+
+  .card.aller { background: #FDF1E8; border-color: #EFCDAE; }
+  .card.venir { background: #EAEFF6; border-color: #C3D2E4; }
+
+  .card-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+  .card.aller .card-title { color: #A8501F; }
+  .card.venir .card-title { color: #2E4A6B; }
+
+  .card-desc {
+    font-size: 13px;
+    color: #55503F;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .examples { list-style: none; }
+  .examples li {
+    font-size: 14px;
+    padding: 9px 0;
+    border-top: 1px solid rgba(0,0,0,0.07);
+    line-height: 1.5;
+  }
+  .examples li:first-child { border-top: none; }
+  .fr { font-weight: 500; }
+  .card.aller .fr b { color: #A8501F; }
+  .card.venir .fr b { color: #2E4A6B; }
+  .note { font-size: 12.5px; color: #8A8266; display: block; margin-top: 2px; }
+
+  /* --- Astuce --- */
+  .tip {
+    margin-top: 32px;
+    padding: 20px 22px;
+    background: #F6F2E9;
+    border-radius: 12px;
+    border: 1px solid #E4DBC8;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #45412F;
+  }
+  .tip b { color: #24262B; }
+  .tip p { margin-bottom: 12px; }
+  .tip p:last-child { margin-bottom: 0; }
+
+  footer {
+    margin-top: 28px;
+    font-size: 12px;
+    color: #9A8F73;
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+
+  @media (max-width: 560px) {
+    .cols { grid-template-columns: 1fr; }
+    .sheet { padding: 32px 24px; }
+    h1 { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="eyebrow">Grammaire — les verbes de mouvement</div>
+    <h1><span class="a">Aller</span> <span class="sep">/</span> <span class="v">Venir</span></h1>
+    <p class="subtitle">Tout dépend d'un seul repère : où se trouve la personne qui parle.</p>
+
+    <div class="diagram">
+      <svg viewBox="0 0 700 190">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M1 1L8 5L1 9" fill="none" stroke="#C4622D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="vh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M1 1L8 5L1 9" fill="none" stroke="#3D5A80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <!-- aller : part du centre vers la gauche -->
+        <path d="M330 95 C 260 95, 180 95, 90 95" fill="none" stroke="#C4622D" stroke-width="2" stroke-dasharray="1 8" stroke-linecap="round" marker-end="url(#ah)"/>
+        <!-- venir : arrive de la droite vers le centre -->
+        <path d="M610 95 C 540 95, 460 95, 370 95" fill="none" stroke="#3D5A80" stroke-width="2" stroke-dasharray="1 8" stroke-linecap="round" marker-end="url(#vh)"/>
+      </svg>
+      <div class="me-label">
+        <div class="me-circle">MOI</div>
+        <div class="me-sub">le locuteur</div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="card aller">
+        <div class="card-title">Aller</div>
+        <div class="card-desc">Mouvement qui s'éloigne du locuteur, vers un autre lieu.</div>
+        <ul class="examples">
+          <li class="fr">Je <b>vais</b> à Paris demain.<span class="note">je m'éloigne d'ici</span></li>
+          <li class="fr">Tu <b>vas</b> au marché&nbsp;?<span class="note">tu quittes l'endroit où je suis</span></li>
+          <li class="fr">Elle <b>va</b> chez le médecin.<span class="note">destination extérieure</span></li>
+        </ul>
+      </div>
+      <div class="card venir">
+        <div class="card-title">Venir</div>
+        <div class="card-desc">Mouvement qui se rapproche du locuteur, vers ici.</div>
+        <ul class="examples">
+          <li class="fr">Tu <b>viens</b> chez moi ce soir&nbsp;?<span class="note">tu te rapproches de moi</span></li>
+          <li class="fr"><b>Viens</b> ici&nbsp;!<span class="note">vers l'endroit où je suis</span></li>
+          <li class="fr">Elle <b>vient</b> d'Espagne.<span class="note">origine du mouvement</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tip">
+      <p><b>Astuce :</b> imagine-toi au centre de la conversation.</p>
+      <p>Si l'action se dirige vers toi → <b>venir</b>.<br>Si elle t'éloigne, vers ailleurs → <b>aller</b>.</p>
+      <p>Le sens peut changer selon qui parle :<br>« Tu viens chez moi ce soir&nbsp;? » (je t'invite)<br>« Je vais chez toi » (je parle de chez toi, en étant chez moi).</p>
+    </div>
+
+    <footer>Cécilia Dabeau</footer>
+  </div>
+</body>
+</html>
